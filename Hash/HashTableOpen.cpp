@@ -23,11 +23,11 @@ int HashTableOpen::probeIndex(int key, int i) const
     int h = hash1(key);
     switch (mode) {
     case LINEAR:                            // Q3
-        return h;                           // TODO: (h + i) % size()
+        return (h + i) % size();
     case QUADRATIC:                         // Q4
-        return h;                           // TODO
+        return (h + i * i) % size();
     case DOUBLE_HASH:                       // Q5
-        return h;                           // TODO
+        return (h + i * hash2(key)) % size();
     }
     return h;                               // never reached
 }
@@ -35,25 +35,60 @@ int HashTableOpen::probeIndex(int key, int i) const
 bool HashTableOpen::insert(int key, int& probes)
 {
     probes = 0;
-    return false;                           // TODO: the probe loop
+    if (key < 0)
+        return false;                       // -1 and -2 are markers
+    for (int i = 0; i < size(); i++) {      // at most size() probes
+        int index = probeIndex(key, i);
+        probes++;
+        if (table[index] == key)
+            return false;                   // already stored
+        if (table[index] == EMPTY_SLOT) {
+            table[index] = key;
+            count++;
+            return true;
+        }
+    }
+    return false;                           // no free slot reached
 }
 
 bool HashTableOpen::search(int key, int& probes) const
 {
     probes = 0;
-    return false;                           // TODO: the probe loop
+    if (key < 0)
+        return false;
+    for (int i = 0; i < size(); i++) {
+        int index = probeIndex(key, i);
+        probes++;
+        if (table[index] == key)
+            return true;
+        if (table[index] == EMPTY_SLOT)
+            return false;                   // insert would have used it
+    }
+    return false;
 }
 
 // ============================ Q5 ============================
 int HashTableOpen::hash2(int key) const
 {
-    return 1;                               // TODO: R - key % R
+    return R - key % R;                     // 1 ... R, never 0
 }
 
 // ============================ Q7 ============================
 bool HashTableOpen::remove(int key)
 {
-    return false;                           // TODO: leave a tombstone
+    if (key < 0)
+        return false;
+    for (int i = 0; i < size(); i++) {      // the same walk as search
+        int index = probeIndex(key, i);
+        if (table[index] == key) {
+            table[index] = DELETED_SLOT;    // a tombstone, NOT empty
+            count--;
+            return true;
+        }
+        if (table[index] == EMPTY_SLOT)
+            return false;
+    }
+    return false;
 }
 
 // ============================ given ============================

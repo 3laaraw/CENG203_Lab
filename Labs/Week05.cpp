@@ -44,7 +44,7 @@ void runWeek05()
         cout << "[Q5] Error: " << e.what() << endl;
     }
 
-    // ---------- Q6: power ----------
+    // ---------- Q6: power -----------
     int calls = 0;
     cout << fixed << setprecision(3);
     cout << "[Q6] power(2, 3) = " << power(2, 3, calls)
